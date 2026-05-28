@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng - XemayZone</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="shortcut icon" href="https://img.freepik.com/premium-vector/motorcycle-logo-template_225174-393.jpg" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ================= VARIABLES ================= */
+        :root {
+            --primary: #E50914;
+            --primary-hover: #CC0000;
+            --text-main: #111111;
+            --text-secondary: #666666;
+            --text-light: #999999;
+            --bg-body: #F4F5F7;
+            --bg-card: #FFFFFF;
+            --border: #E5E7EB;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.02);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.05);
+            --shadow-sticky: 0 -4px 12px rgba(0,0,0,0.05);
+            --success: #059669;
+            --font: 'Inter', sans-serif;
+        }
+
+        /* ================= RESET & BASE ================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font); background-color: var(--bg-body); color: var(--text-main); line-height: 1.5; font-size: 14px; }
+        a { text-decoration: none; color: inherit; }
+        button { border: none; background: none; cursor: pointer; font-family: var(--font); outline: none; }
+        input, select, textarea { font-family: var(--font); outline: none; }
+        img { max-width: 100%; height: auto; display: block; }
+        ul { list-style: none; }
+
+        /* ================= UTILITIES ================= */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+        .text-primary { color: var(--primary); }
+        .text-bold { font-weight: 700; }
+        .d-flex { display: flex; }
+        .align-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-8 { gap: 8px; }
+        .gap-12 { gap: 12px; }
+        .gap-16 { gap: 16px; }
+        .gap-24 { gap: 24px; }
+        .hidden { display: none !important; }
+        .cursor-pointer { cursor: pointer; }
+        
+        /* Custom Checkbox */
+        .custom-checkbox {
+            position: relative; width: 20px; height: 20px; appearance: none;
+            border: 2px solid #ccc; border-radius: 4px; cursor: pointer; transition: all 0.2s;
+            display: grid; place-content: center; flex-shrink: 0;
+        }
+        .custom-checkbox::before {
+            content: ""; width: 10px; height: 10px; transform: scale(0);
+            box-shadow: inset 1em 1em white; transform-origin: center;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+            transition: 120ms transform ease-in-out; background-color: white;
+        }
+        .custom-checkbox:checked { background-color: var(--primary); border-color: var(--primary); }
+        .custom-checkbox:checked::before { transform: scale(1); }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 10px 20px; border-radius: 8px; font-weight: 600; transition: all 0.2s; cursor: pointer;
+        }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-outline { border: 1px solid var(--border); color: var(--text-main); background: white; }
+        .btn-outline:hover { border-color: var(--text-main); }
+        .btn-block { width: 100%; }
+
+        /* ================= HEADER ================= */
+        header { background: white; border-bottom: 1px solid var(--border); padding: 16px 0; position: sticky; top: 0; z-index: 50; }
+        .header-inner { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 24px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+        .logo svg { color: var(--primary); }
+        .search-bar { flex: 1; max-width: 400px; margin: 0 24px; position: relative; display: none; }
+        @media (min-width: 768px) { .search-bar { display: block; } }
+        .search-bar input { width: 100%; padding: 10px 16px 10px 40px; border: 1px solid var(--border); border-radius: 20px; background: var(--bg-body); }
+        .search-bar svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+        .header-actions { display: flex; align-items: center; gap: 20px; }
+        .action-item { display: flex; align-items: center; gap: 8px; color: var(--text-main); font-weight: 500; }
+        .cart-icon-wrapper { position: relative; }
+        .cart-badge {
+            position: absolute; top: -8px; right: -8px; background: var(--primary); color: white;
+            font-size: 10px; font-weight: bold; width: 18px; height: 18px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* ================= MAIN LAYOUT ================= */
+        .breadcrumb { padding: 16px 0; color: var(--text-secondary); font-size: 13px; }
+        .breadcrumb span { margin: 0 8px; }
+        .breadcrumb .active { color: var(--text-main); font-weight: 500; }
+        
+        .page-title { font-size: 24px; font-weight: 800; margin-bottom: 24px; text-transform: uppercase; }
+        .page-title span { font-size: 16px; font-weight: 500; color: var(--primary); text-transform: none; margin-left: 8px; }
+
+        .layout-grid { display: grid; grid-template-columns: 1fr; gap: 24px; padding-bottom: 100px; }
+        @media (min-width: 1024px) {
+            .layout-grid { grid-template-columns: 2fr 1fr; padding-bottom: 40px; }
+        }
+
+        .card { background: var(--bg-card); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+
+        /* ================= CART ITEMS (LEFT COL) ================= */
+        .cart-list { display: flex; flex-direction: column; gap: 16px; }
+        .cart-item { display: flex; gap: 16px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); position: relative;}
+        .cart-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .item-img { width: 80px; height: 80px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
+        .item-info { flex: 1; }
+        .item-name { font-size: 16px; font-weight: 600; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .item-variant { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+        .item-status { font-size: 12px; color: var(--success); display: flex; align-items: center; gap: 4px; }
+        
+        .item-price-col { text-align: right; min-width: 100px; }
+        .old-price { font-size: 13px; color: var(--text-light); text-decoration: line-through; }
+        .current-price { font-size: 16px; font-weight: 700; color: var(--primary); }
+        
+        .qty-control { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; width: max-content; margin-top: 8px;}
+        .qty-btn { width: 32px; height: 32px; background: #fff; display: flex; align-items: center; justify-content: center; color: var(--text-main); font-size: 16px; transition: background 0.2s;}
+        .qty-btn:hover { background: var(--bg-body); }
+        .qty-input { width: 40px; height: 32px; border: none; border-left: 1px solid var(--border); border-right: 1px solid var(--border); text-align: center; font-weight: 600; font-size: 14px; }
+        .qty-input::-webkit-outer-spin-button, .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        
+        .item-total { font-size: 16px; font-weight: 700; text-align: right; min-width: 100px; }
+        .btn-remove { color: var(--text-light); cursor: pointer; transition: color 0.2s; padding: 4px; }
+        .btn-remove:hover { color: var(--primary); }
+
+        .cart-actions-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+        .cart-actions-bottom > div { display: flex; gap: 12px; }
+
+        /* Freeship Banner */
+        .freeship-banner { background: #1a1a1a; color: white; border-radius: var(--radius-md); padding: 16px 20px; margin-top: 24px; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; }
+        .freeship-banner-header h3 { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .progress-bg { height: 8px; background: #333; border-radius: 4px; width: 100%; position: relative; }
+        .progress-bar { height: 100%; background: var(--primary); border-radius: 4px; width: 0%; transition: width 0.5s ease; }
+        .freeship-text { font-size: 13px; text-align: right; color: #aaa; }
+
+        /* Related Products */
+        .related-section { margin-top: 32px; }
+        .section-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .related-carousel { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 16px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+        .related-carousel::-webkit-scrollbar { display: none; }
+        .related-card { flex: 0 0 160px; scroll-snap-align: start; border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: white; display: flex; flex-direction: column; align-items: center; text-align: center; transition: box-shadow 0.2s; }
+        .related-card:hover { box-shadow: var(--shadow-md); border-color: #ccc; }
+        .related-img { width: 100px; height: 100px; object-fit: contain; margin-bottom: 12px; }
+        .related-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; height: 38px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .related-price { font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 12px; }
+        .btn-add-fast { width: 100%; padding: 6px; font-size: 12px; border: 1px solid var(--border); border-radius: 4px; background: white; font-weight: 600; transition: all 0.2s; }
+        .related-card:hover .btn-add-fast { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* ================= ORDER SUMMARY (RIGHT COL) ================= */
+        .summary-wrapper { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 20px; }
+        .summary-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; text-transform: uppercase; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px; }
+        .summary-row.total { font-size: 18px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 16px; margin-top: 4px; margin-bottom: 0;}
+        .summary-row.total .price { color: var(--primary); font-size: 22px; }
+        .vat-note { font-size: 11px; color: var(--text-light); text-align: right; display: block; margin-top: 4px; }
+
+        .discount-input-group { display: flex; gap: 8px; margin-top: 20px; margin-bottom: 24px; }
+        .discount-input-group input { flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+        .btn-apply-code { background: var(--primary); color: white; border-radius: 8px; padding: 0 16px; font-weight: 600; }
+        
+        .best-voucher-alert { background: #FEF2F2; border: 1px dashed var(--primary); border-radius: 8px; padding: 12px; margin-bottom: 24px; }
+        .best-voucher-alert p { font-size: 13px; color: var(--primary); font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;}
+        .best-voucher-alert span { font-size: 12px; color: var(--text-secondary); }
+
+        .voucher-list { display: flex; flex-direction: column; gap: 12px; }
+        .voucher-item { border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; align-items: center; gap: 12px; position: relative; background: white; transition: all 0.2s; }
+        .voucher-item.active { border-color: var(--primary); background: #FEF2F2; }
+        .voucher-item.disabled { opacity: 0.6; background: #f9f9f9; }
+        .voucher-icon { width: 40px; height: 40px; background: var(--bg-body); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; border: 1px dashed #ccc;}
+        .voucher-item.active .voucher-icon { background: var(--primary); color: white; border: none; }
+        .voucher-info { flex: 1; }
+        .voucher-code { font-weight: 700; font-size: 14px; }
+        .voucher-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+        .voucher-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+        .btn-copy { font-size: 11px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: white; cursor: pointer; }
+        .btn-apply-vc { font-size: 12px; font-weight: 600; color: white; background: var(--primary); padding: 4px 12px; border-radius: 4px; cursor: pointer; }
+        .voucher-item.disabled .btn-apply-vc { background: #ccc; cursor: not-allowed; }
+
+        .checkout-actions { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+
+        /* ================= FORMS (CHECKOUT) ================= */
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+        .form-control { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: white; transition: border-color 0.2s;}
+        .form-control:focus { border-color: var(--primary); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        /* ================= SUCCESS SCREEN ================= */
+        .success-screen { text-align: center; padding: 60px 20px; background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+        .success-icon { width: 80px; height: 80px; background: #ECFDF5; color: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; }
+        .success-icon svg { width: 40px; height: 40px; }
+        .success-title { font-size: 24px; font-weight: 800; margin-bottom: 12px; }
+        .success-desc { color: var(--text-secondary); margin-bottom: 24px; }
+        .order-code { display: inline-block; padding: 8px 16px; background: var(--bg-body); border-radius: 8px; font-weight: 700; font-size: 18px; letter-spacing: 1px; margin-bottom: 32px; border: 1px dashed var(--border); }
+
+        /* ================= TOAST ================= */
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: white; border-left: 4px solid var(--primary); box-shadow: var(--shadow-md); padding: 12px 20px; border-radius: 4px; font-weight: 500; display: flex; align-items: center; gap: 10px; animation: slideIn 0.3s ease forwards; }
+        .toast.success { border-left-color: var(--success); }
+        .toast.fade-out { animation: fadeOut 0.3s ease forwards; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+
+        /* Empty Cart */
+        .empty-cart { text-align: center; padding: 40px 20px; }
+        .empty-cart svg { width: 80px; height: 80px; color: var(--border); margin-bottom: 16px; }
+
+        /* ================= RESPONSIVE MOBILE ================= */
+        @media (max-width: 1023px) {
+            .item-price-col { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+            .item-total { display: none; } 
+            .cart-item { flex-wrap: wrap; position: relative; }
+            .item-info { width: calc(100% - 140px); }
+            .btn-remove { position: absolute; right: 0; top: 16px; }
+            
+            .mobile-sticky-checkout {
+                position: fixed; bottom: 0; left: 0; width: 100%; background: white; padding: 12px 16px;
+                box-shadow: var(--shadow-sticky); z-index: 40; border-top: 1px solid var(--border);
+                display: flex; justify-content: space-between; align-items: center;
+            }
+            .mobile-total-price { display: flex; flex-direction: column; }
+            .mobile-total-price span { font-size: 12px; color: var(--text-secondary); }
+            .mobile-total-price strong { font-size: 18px; color: var(--primary); font-weight: 800; }
+            
+            .summary-wrapper .checkout-actions { display: none; }
+        }
+        @media (min-width: 1024px) {
+            .mobile-sticky-checkout { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-inner">
+            <a href="#" class="logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m4.9 4.9 1.4 1.4"></path><path d="m17.7 17.7 1.4 1.4"></path><path d="m4.9 19.1 1.4-1.4"></path><path d="m17.7 6.3 1.4-1.4"></path></svg>
+                XEMAYZONE
+            </a>
+            <div class="search-bar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" placeholder="Tìm kiếm phụ tùng, thương hiệu, dòng xe...">
+            </div>
+            <div class="header-actions">
+                <div class="action-item hidden-mobile">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                    <div style="display:flex; flex-direction:column; line-height:1.2;">
+                        <span style="font-size:11px; color:var(--text-secondary)">Hotline</span>
+                        <span style="color:var(--primary); font-weight:800;">0776 114 101</span>
+                    </div>
+                </div>
+                <div class="action-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <span class="hidden-mobile">Tài khoản</span>
+                </div>
+                <div class="action-item cart-icon-wrapper cursor-pointer" onclick="goToCart()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                    <span class="cart-badge" id="header-cart-count">0</span>
+                    <span class="hidden-mobile">Giỏ hàng</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="#">Trang chủ</a> <span>></span> <span class="active" id="breadcrumb-current">Giỏ hàng</span>
+        </div>
+
+        <!-- VIEW 1: CART & SUMMARY -->
+        <div id="view-cart" class="layout-grid">
+            
+            <!-- CỘT TRÁI -->
+            <div class="left-col">
+                <h1 class="page-title">GIỎ HÀNG CỦA BẠN <span id="cart-title-count">(0 sản phẩm)</span></h1>
+                
+                <!-- Danh sách sản phẩm -->
+                <div class="card">
+                    <div id="cart-items-container" class="cart-list">
+                        <!-- JS Render Cart Items Here -->
+                    </div>
+
+                    <!-- Actions Bottom -->
+                    <div class="cart-actions-bottom" id="cart-bulk-actions">
+                        <div class="align-center">
+                            <input type="checkbox" class="custom-checkbox" id="check-all" onchange="toggleCheckAll(this)">
+                            <label for="check-all" style="cursor:pointer; font-weight:500;">Chọn tất cả (<span id="selected-count">0</span> sản phẩm)</label>
+                        </div>
+                        <div>
+                            <button class="btn btn-outline" onclick="removeSelected()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Xóa đã chọn</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Freeship Banner -->
+                <div class="freeship-banner" id="freeship-banner">
+                    <div class="freeship-banner-header" id="freeship-status-msg">
+                        <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.29 5.17c-.29.65.18 1.4.89 1.4h14.8c.71 0 1.18-.75.89-1.4L18 13"></path></svg> Thêm <span class="text-primary" id="freeship-missing">0đ</span> để được MIỄN PHÍ SHIP</h3>
+                    </div>
+                    <div class="progress-bg">
+                        <div class="progress-bar" id="freeship-progress"></div>
+                    </div>
+                    <div class="freeship-text"><span id="freeship-current">0đ</span> / 499.000đ</div>
+                </div>
+
+                <!-- Sản phẩm gợi ý -->
+                <div class="related-section">
+                    <h2 class="section-title">🔥 CÓ THỂ BẠN CẦN THÊM</h2>
+                    <div class="related-carousel" id="related-container">
+                        <!-- JS Render Related Items Here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI -->
+            <div class="right-col">
+                <div class="summary-wrapper">
+                    <div class="card">
+                        <h2 class="summary-title">TÓM TẮT ĐƠN HÀNG</h2>
+                        <div class="summary-row">
+                            <span>Tạm tính (<span id="summary-count">0</span> sản phẩm)</span>
+                            <span id="summary-subtotal" style="font-weight:600;">0đ</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Giảm giá</span>
+                            <span id="summary-discount" class="text-primary">0đ</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="d-flex align-center gap-8">Phí vận chuyển 
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                            </span>
+                            <span id="summary-shipping">30.000đ</span>
+                        </div>
+                        
+                        <!-- Shipping Selector -->
+                        <div style="margin-top: -8px; margin-bottom: 16px; border-bottom: 1px dashed var(--border); padding-bottom: 16px;">
+                            <select id="shipping-province" class="form-control" style="padding: 6px; font-size: 13px;" onchange="updateTotals()">
+                                <option value="HCM">Hồ Chí Minh (30k)</option>
+                                <option value="HN">Hà Nội (30k)</option>
+                                <option value="OTHER">Tỉnh thành khác (40k)</option>
+                            </select>
+                        </div>
+
+                        <div class="summary-row total">
+                            <span>TỔNG THANH TOÁN</span>
+                            <span id="summary-total" class="price">0đ</span>
+                        </div>
+                        <span class="vat-note">(Đã bao gồm VAT)</span>
+
+                        <div class="discount-input-group">
+                            <input type="text" id="voucher-input" placeholder="Nhập mã giảm giá">
+                            <button class="btn btn-apply-code" onclick="applyVoucherFromInput()">Áp dụng</button>
+                        </div>
+
+                        <div class="best-voucher-alert hidden" id="active-voucher-alert">
+                            <p><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"></path></svg> Đã áp dụng mã <span id="active-voucher-code" style="margin:0 4px; color:var(--text-main)"></span></p>
+                            <span id="active-voucher-desc"></span>
+                        </div>
+
+                        <h3 class="summary-title" style="font-size: 13px;">CHỌN VOUCHER CHO ĐƠN HÀNG</h3>
+                        <div class="voucher-list" id="voucher-list-container">
+                            <!-- JS Render Vouchers Here -->
+                        </div>
+
+                        <div class="checkout-actions">
+                            <button class="btn btn-primary btn-block" style="font-size: 16px; padding: 14px;" onclick="goToCheckout()">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                                THANH TOÁN NGAY
+                            </button>
+                            <button class="btn btn-outline btn-block" onclick="window.location.reload()">
+                                TIẾP TỤC MUA HÀNG
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: CHECKOUT INFO -->
+        <div id="view-checkout" class="layout-grid hidden">
+            <div class="left-col">
+                <h1 class="page-title">THÔNG TIN NHẬN HÀNG</h1>
+                <div class="card">
+                    <form id="checkout-form" onsubmit="submitOrder(event)">
+                        <div class="form-group">
+                            <label>Họ và tên *</label>
+                            <input type="text" class="form-control" required placeholder="Nhập họ tên người nhận">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Số điện thoại *</label>
+                                <input type="tel" class="form-control" required placeholder="Nhập số điện thoại">
+                            </div>
+                            <div class="form-group">
+                                <label>Email (Tùy chọn)</label>
+                                <input type="email" class="form-control" placeholder="Nhập email để nhận hóa đơn">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Địa chỉ cụ thể *</label>
+                            <input type="text" class="form-control" required placeholder="Số nhà, tên đường, phường/xã...">
+                        </div>
+                        <div class="form-group">
+                            <label>Ghi chú đơn hàng</label>
+                            <textarea class="form-control" rows="3" placeholder="Ghi chú về thời gian nhận hàng, chỉ dẫn địa chỉ..."></textarea>
+                        </div>
+                        <div class="form-group" style="margin-top: 24px;">
+                            <label>Phương thức thanh toán</label>
+                            <div style="border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+                                <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 500; margin-bottom: 0;">
+                                    <input type="radio" name="payment" checked style="width: 18px; height: 18px; accent-color: var(--primary);">
+                                    Thanh toán khi nhận hàng (COD)
+                                </label>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-16" style="margin-top: 32px;">
+                            <button type="button" class="btn btn-outline" onclick="goToCart()">Quay lại giỏ hàng</button>
+                            <button type="submit" class="btn btn-primary" style="flex:1;">XÁC NHẬN ĐẶT HÀNG</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="right-col">
+                <div class="card" id="checkout-summary-clone">
+                    <h2 class="summary-title">ĐƠN HÀNG CỦA BẠN</h2>
+                    <div style="margin-bottom: 16px; font-weight: 600; color: var(--primary); font-size: 24px;" id="checkout-final-price"></div>
+                    <p style="font-size: 13px; color: var(--text-secondary);">Sau khi xác nhận, đơn hàng sẽ được xử lý và giao đến bạn trong 1-3 ngày làm việc.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: SUCCESS -->
+        <div id="view-success" class="hidden" style="padding-bottom: 100px;">
+            <div class="success-screen">
+                <div class="success-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"></path></svg>
+                </div>
+                <h1 class="success-title">ĐẶT HÀNG THÀNH CÔNG!</h1>
+                <p class="success-desc">Cảm ơn bạn đã mua sắm tại XemayZone. Đơn hàng của bạn đã được ghi nhận.</p>
+                <div class="order-code">Mã đơn hàng: <span class="text-primary" id="final-order-id">#XMZ98765</span></div>
+                <br>
+                <button class="btn btn-primary" style="padding: 12px 32px;" onclick="window.location.reload()">
+                    TIẾP TỤC MUA HÀNG
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Mobile Sticky Checkout Bar -->
+    <div class="mobile-sticky-checkout" id="mobile-checkout-bar">
+        <div class="mobile-total-price">
+            <span>Tổng thanh toán</span>
+            <strong id="mobile-summary-total">0đ</strong>
+        </div>
+        <button class="btn btn-primary" style="padding: 12px 24px;" onclick="goToCheckout()">Thanh toán</button>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        // ================= DỮ LIỆU MẪU =================
+        const DUMMY_IMAGES = {
+            brembo: "data:image/jpeg;base64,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",
+            phuoc: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxITEhUTEhMTFhIXFxoXGRcXFxgdGBobGBcXGRYYGBoaHSggGBolGx0VITEhJSkrLi4uGh8zODMsNygtLisBCgoKDg0OGxAQGysmHyUtKy0tLy8tLS0tLTctLS0tLS0tLS0tLS0tLy8tLS0tLS0tLS0tLy0vLSstLS0tLS0tLf/AABEIAOEA4QMBIgACEQEDEQH/xAAcAAEAAgMBAQEAAAAAAAAAAAAABQYDBAcCAQj/xABMEAABBAAEAwUEBAcNCAMBAAABAAIDEQQSITEFQVEGEyJhcQcygZFCobHBFCMkYpPR8BUzNENSVHJzkrLD0uEXRIKDoqPT8WOz41P/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIDBAX/xAArEQACAgEEAAQGAwEBAAAAAAAAAQIRAwQSITFBUdHwEyJxgZHBMmGhsQX/2gAMAwEAAhEDEQA/AO4oiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAihcf2qwcL+7kma13oa3rcCt1LwTNe0OaQ5pFgjYhAe0REARfCUBQH1ERAEREAREQBERAEREAREQBERAEREAREQBfHOoWdl4xMwYxz3e60En4C1X+HcblxEb3hjWNHW9vXmVnPLGHD7LRi2TgxjPzv7Lv1L6MXH/Lb8TX2qCilza5jp+aCNPQleOJcbigYJJZ2hhNA5bs+QGpXKtVLyNHjRZWSA7EH0K1+JSlsZo046A+vNVvhnGsNib7qZri0WfCAQBz8QuvNZsCe8Y6UyuIBIaAQRXpyUvVWqS5Hw0ubOeTua1jWYmWRssZNx6nvMziTR5g7dPmuh+zpkjcI1sgILTVHccwD6AtCyYgtDO8LQSB8f8AT4Wpjg8YbCyqNtzEjmXeJx+ZK1x5XklRWUUkbiIobi3FnNeIYgDIRZJ2aDttz5rac1BWyiTbpFf7ZYuSSRsLczWva8McHFvjYQBZHInMK56KN7D4vERYpsEhfT2uzMJJDctZXiySAbLavkrLJgWyxiKZocBsQTmB63oQfTqsvZ/hGHikcYhbh7ziSXa6BtnYaE0OYCwx5t3Fcl5QosKIi6TMIiIAiIgCIiAIiIAiIgCKg9te28uFxPcRtZQY1xc4E3mvTcVsq1/tSxV6Nir+gf8AOpoizsaLjg9qOMOzIv7J/Wvjvafjf5MN/wBE/H6SbRZ2RFxk+1DG9IP7Dv8AMvLvadjyQGiAkmgMh1J2+mlEnQ+2WJJa3DtOsmrvJrf1mh8F4mb3OHZEPedq71J0H7dFHcED55jLKQXaWRoPAK0HIErexkgfKXHZo/8AX1fauCa33JePH2NlxwROPm7thN5aFk+Q5H9uai/Z/wAJOPklxeI8UbbijadW2RqdeQBHxPktPtdxxsYeHAOLmnmNOmnp9yr3Y72gz4dsWHdJDBhQTbzGS7xOLjbrIzEk6kUsNHC5Sm1wujTK6il4ln7VBuHgfNGe6eywO7AGYu8AaRzvT5KrcD7cYuBnibFKH6ZS0NdrpYcNAd+XRT2J4X+6keVmOiphzluQEk6gA04Hnd0VU+Odn8Thi4ujtrW+EsOYbAWRuKb1HJdreDJy1z/apmLU1wWcdv45ou6BcJfdEbqzFxIa0NI0dZIpdf4PhTFBFG425jGtJ6kAX9a/M/YriTsNIcQyON79mue0OLa1LmXseV+Svv8AtQxlbN+Q/UrYtNHHJtPsiWRtJHZ1xjtJ2vlw3Epo+6D6fuJKOWgR9EgeGtFN8M7UcRnYHNfh2uOzHCzVA2co03GnmqBjeCYx8s+IIbO4yvD3QmwHNNvbRoijQoDyUTeLJ8sn19glKKtF84X7QYHuyuuN50yyaWfzX7H00U9wHPJK+ZpPQjnXTz+xcC4w8motzsb3zO3u+gUphuN4qIR5J5GiP3W3bdNrPPnoVhLSuMk4Pj34llk4pn6RhxV1mrXQO5E7V+a6+RWyqn2K4w/GYYTOaBJeV7eT8o3rkfP4Lbx+LnDT+CuYXN/i5Ab9Ab09Da3jlXG7379+ZXb5FhRcul9o+IY4skja140ILTv/AGl9b7SpSPdYPVh/zroUb6KHUEUX2b4t+FQNloNJJBA20PJSigBERAEREAREQHDvaiC7iMoHJsfT+QD96qjcP1IVp9qElcRl05M/+piqve2FcqDotscNm3Echv8ANK1Tr5K5xTukw8MmY3lMThZ0LPd/6C35LPJParOzRaaOoyfDbopjoX5smUl+2Wtb6V1UvwDhcvfgvY5paLGYEWdh8t1OSYapHYs+8+MNbX8sgsld8mk/8YW/2awJlm11A0v539/zC5tTnqNLxN3onjg5yfNtV9Oy34Boigs+87lzDQNv26rTx0mSPxbmyfKt/wBvJbuMlD5Az6IH2f6/YqZ2+4sWRmtc3hHoP2+1cksjcKXjx6nNGPNlB7RvlxUjzHG51OAORpdyO9eQA+KjAx0LvG92HlrwZ2nK8c7HJTGBw0JiMnf1K1pqLI63uFn39hZ08gAoh5LhkhyPvV+HkOuYe9lc6iSd6Bv1C7sKpbUa6nAscFK3b7VNV9+n9jJBO6PxTRZQdW4jDkEed5dCOu3oVLYHtbiIxmZK3FRm7afDI0HegSb0JFi99gq/h5o2GopZMNId4nhzmX1vevOrC1eLvN3LG1sp1EsRGV/mQ3Qnz0PVbzhGSqSOJNp8Fmm4tDiZHSQsEY3czbUnoNDz1C1sZIGMJ0Hrt5LQ7PwU0vNW7Y86/wDa8camJIY2i7m0kC+lajVRCO1UJO+TWgYQTI+BxbdmSB5BB67uHnrXqrXwvtTiGNaMNiWTf/HL4Xeni0v4i+qquF7tjwM02ElGxOZzCfPmBfqFvYy3NMmIijmjGnfYcgOb0c7Ly56jKrOKkqZFlvk4zhca97cXG6HFCy0kG2uDayjqPI6beqqOOYc7Y+eaj8FqNBLRTnSxk0yQeF8bqOW/Kr8jSlezzo3Yod4C5jRl+wWVySj8FSlG68vQ2T30n+TqPYTCkQE7AfjAQ4gjWhXTn8laosY2QBzj4hz0BI6E7H10rzWpgYGswugpshNDnlAIaB8My1Z/CzVcEpShFS8zVJSdHOO1ePkkxUjpm5XXQH5g0Zrz058zaiHSqX7Ul7nta0W0eL0LunwpQJYeYIPmvZwScsabVHNkVSaO5ey994EeT3D6mq3Km+yj+A/8132NVyVpdlI9BERVLBERAEREBwX2mOzcRm8so/7bFWgNldO2/Dw/iE7nE6kUPRjRutGPh7G1TR9p+avRUr0UZOwJ9ArjwjhM0cMolaGtpr2+NhNg1WUGxbXHlyXvh0TRI0yWGXZ0J2sgGhdE0NOq8YrFQh5zzxhxNnwy3rr/ACFjluqSs9P/AM6MFNZJz21/V2fAx7srG2dfC3zdQ09aCkTxUYSQiAksb4XZqIJGjnN2Ldb0s8qrZeOCY/Cxv7wzsLmg5BTgMxFW4kbBbOI4w1oozxkGvdc47Xzbrz111oLCODdH5vU9HXa3HOaioOUUvBuPL+3uzawnGontLg4WdKuyPUbjTTUVqud9p8cJMVmrPFGW2LrNr7t8r1PwVkn41Ft33x/HajoR7tfD71gh4phBmLpKdQA7tjxdA6uJbZN8+WtdFSGjjGe5M8j4yUv4ur6v91+iAxQjkaz8HhMDg69Hufn0oNINVrzCgOIsbPL3T5GxzxEsDQQY3HMXHLL/ACsx+lfQFTvGuJta508OIeXZWhzPxjSQABYJNA+RBB57qtxcPzRl2H/G2a1oSM0Ngt676jddcIVyTq9SsqSimkvOTlf5PmOxeIjoYqMSRnQZxd1ppINcw9bUXkDnBkZIa46Ncbo9L5r3HjZIy6PN4Do5pFt06j1Uv2XwOfORE52oot13vQXpvz3V2zjSJJlNaBsAFWsSWyPOdwZvRouG/OhYVv4rgJGNcBh32fdsEiq2OXW9Tr1A5KsycOfKcrGNZINXR6h1c3NB94eQJUJ2S1XZlvEYeMCQNlhdsD446PNrh7un+oWJksRIdA52Hk2LbJjd5tJ1bfQ2PRfPwx0BIhc9oG/m7zaV5IbN4g1sLzYLhXduO58OzD6UPJS2VM8TvE6RzXMe0EO5NLtRYA0uvgrJ7PeHmSUHmT89VCzR1DRcXOJ3PoABr8F072W8NLQH9Bm+I0H1n6ly6h/Ko+ZpDzLtjGatjFU0Af2RV/t1UNxeUBhvXStuvO79VKF1lzvgPv8A28lT+23EMkeXmdR8bA+FZvksMsFNpGsHRXnHMXO6m/1fUvWRpGuvwUZFxWxThXmPvC2Hzemq9SNJUjmfLOs+zJoGEIG3eO+xqtyp3suP5K7ykP2BXFVl2I9BERVJCIiAIiIDifbKasfP/S+4KIm4yIztmPQcvUrP2+lrHYgA7v8AjyFBV+OAH7/JWsqSX7svfduy9ANFY8BgwYmEgEkXZ1JvXmqvhuEh2peGjz3NLeHFpYTkFZW+EaakDQFSiSa/cuM3bBr00+xQoxLY5DE5vhBIaRv8R1Xr92p/eaQfItH3LOMBHOwSd5TnAO5EAuJ28ibpPoCN4gGmsnW9iox7r0oE1sdNVPxYcs1c5pHUdORCg+McTia6iCSdLaBYPmLsbj5qGgQ4jlcTzaXNaTVGMkg08fKjsVt8bw7Mzu7prYwBbQBmNAG63635KbwGAzNMhLWlrPDoM2urrNWRsKNjTZV/i0mUGKVgiLrLXx6sd1Bb94oi9is4zjLpnTn0mXDzNce+GRsHEpHHvCbkAykgkSOb5ke9y53ouj9ncDmZmdJMA6i1ollFAtF3TuZ1VY4RwnDyvaYpG1lF20Zry6g6+R2sVR6q0cMgMeY960Xe50AAGuu3JaJ0c9I1uLcWw0U3cvlxTcotxz4gg3tVO1HmFVsHhmYh+JxLy/u4/wB7OZxcXXUYsmz56qZ45hTTA4h8r3BrX2SQ/TO5hB8LQGu056LWxsMkUQ74O7txDy6MDU606RgAGauYrkDSrvV8mnwJ7d0Va8/x6oicbi3ZhHO3vQ8Wzk9pcablcBZP5rrBvqVucD4Ph5LLY5HuApwMrWHlfhLCR818i4aMTN4JmsHvMe3UtIPgFEgtNAfdasOD4P8Ag+eZ0plkcAC6uV6uoE2dvkpMyL4lgWh7IxE5ji4EXKH2BYqgwVrS69wDCiHCg1RNNA68v1rmmBhfNKwtLS8WcxIFAHmfo1Y+YVlh7SlrXh07HxRFrczhlZ3hvwtkA8Wgdy81x6iE3LdHwNItVTLPmLWk9f2K5v2xmdJJoPCHE39Q+qz/AMSsDu10L25XERv2BzBzCTzDhy9Qq1LigTYNg6jXccvqXPo8c/ifN0jbI47OPEhThtN19hJb5josuJeBZ2HNarng/Besch232UvBwryNu8P2BXVUT2Q/wV/9MH5tCvarLsIIiKCQiIgCIiA4B7Rmfl01gUX/AGH9arZwzd9uegHUnp5lWTt8z8vn/pn7SomDDFxIHOlaXZSPRrQwN0FkAenW/uC9/gzbaByrXrWt7LZxGBc1p11H7brXijcBfmhJsHB3rYvXW9rq600/1K3YcC8sBERc0XTwQB4CXkeLkL9NhutEtd9S38NxfFNYGMALWgAHumkgB2Yalv8AK115oqJqzG7gso96NzaOmZ0bfdbqNSM1A69NtFX8dh2hjXuNk+6WljiQCS4Ft7Ek6Gr5KUxmOlc0MeRoModkZmAJs6ka2bvrqq/h+GEOzN8Thq6Pma5xn6Qrcbj61PAJyCSKINjldlDqNURXQtNWNwfFtyNaqN4zgWyS91DZJ2AG5Li/MK3oZrcDVV6rBxOcvLzKTm0Az7kUKOupWDhmGxGj43tAFjV7RoR4muDjoC3rob6rNwTZ0R1M1BxfN+f6+pKcP4DkBd3sTXBpcdGSaN3JABDRrV+YGtrIOHT4iIiIMkjLmtzBkcZLm1Qa5wac2guvitpmCphInw8TZMpfGY2UA23Cwdy2r8IPiob0VqzcbxEZDIZGOZRYx7fALcLezJo0EknxVfQ8hejNyjXS/wB9TQ4XDEyUiW84cAbI1y21zXOIOR9Xrq06XSt2Kwcb2uexziKoMdVgAg10NC9rGp6qr8FeImTB9iY+Fwc3k4jMfENNcuy0sVO+A1G/wurMDt6keV1apKCaNcWqnjpdpeH1MD8Cc5DY9A62uBHL15bKagxDwPoAijpHFoQG88uuwXjgMbZmuzvbGGNJBoEHKPd3Bze6ABd2sZ+KlKkZZJKUnJeJIN4g6qOT9FF1JP0OYNeixTTOfQJ0F0AGNq+fhaNRy6LUDl7a9SUs9vhqjsPX16eRIWF2Fafl5dK6LJntMykgwiEDn06cvgvPcC715fMbn46fJZiQvloDtnseAGFeATQfz5aX+pX1UD2OH8ml/rB/car+ofYQREUEhERAEREBwXt428dP/SP1vcPsWtw5uQ5vIfVqt3tgLx8+1Bx/vP8ArWtFC4hzuQ2+pWl2Zro+ynM09Cd/ivvB2sYHTvaHtiNNYdpJXaMZ5gavd0A815ije8tijaS9zqAHnt8E4llLooWPH4PATlNgZ5DYlkd5ZrDfzWjqi8yUTWHmnLA4uja3azDCL65Rk1W9hDIdpS30igH+GsDeLQ5W/vZLWhtEihXlfWz8VgxnH2xsLi5hr6LS0fYpst0V3tPPiRiO6bL3YrwudDE5r/Pwx3pzoGqs6ap2e4BO7EZsX3b4+77wGOsjtcrDbQABmo+gJWHGdtGPtk2GNXYferSNnMdoW9bH+iyyyS4eJrw53dTiiGgGQjxgOcwCtfETkI0IPPWVyQVXjczi97XRudCHHunODszW3YDXkag+pCycGwDZgTmLXtNlvcvk0Ox8Gw9Va+FcXjk8ILWgaGz4dPM/YaRmOY1xLSwX0c0KvZZWuiJlwrIoXSOEZaK8RwkrdboDM4gDVQI7lx8b+7/5WYH0yuNromI4xAMGIyY3F1hzSRrZJO+6q+CgFmNhLo3EgBtOeNBoW0RI3zrMK3OyikXeSbVM25sK/C4SPEmQPDra0OBBdEQQAOYBDSQHXXh6qsuliLy5lZSNGuDdOoA90+or0Ct/Gp24iGOOMAMhbRGctymNuUMeNHMtjQ3Uc9NVXuJ8MZh3AxtzQzNzxkuvLrTga/jGHQ/A81Z8lE2jThmH0QB6ABZw61ZuyfC2PuSZ8UYeS7UjNXLK0kU0nNZ8m1zq0RcJwY3xQ/6NPkVpDDav9MynnSdP/q9TmaWF1D9zcH/OP7v3KtdrO5YwMic59u95wA0buW6XV0AefiHJJYtqu/8AGVhmUnSX+r1KoCvS6NBwaHKxghY6AsYXSlhJOYDO4zDRjwTYHQbGxXvszgsN+DsuBkh7yQFzmNJLWvIGtb19ipGNujST2qzmpavNrscvDcLemFj+EbPvVG9oWHjY+Hu42stjrDWgWc2mjVDVE2dA9jB/JZf63/DauhLnfsU/gk39d/hsXRFVkoIiKCQiIgCIiA4f2qg/LJXEEjvX7bnxHQ/FaEuPI0A0rr8F07jXYfvpnSsnyB1ktMebUkk65hpZUdJ7NSdsSz9B/wDopbtlFGkc9gx0sUmeMhrhYDqBqxR0IPKxtzWF3aLEjnH+hg/yLoT/AGZSH/e2foD/AOTosJ9lB/nTP0B/8qlOiaKEztLiOYid/wAmH7mLS4jxh8jC2Xugx2/4uNp6iiGgjWtQujH2TSa/ljOZ/eDz3/jVTO2fYbE4N4dIWT4dwyiTLQYdAGOvRhOgaSaO1g1ayxB8Jxnh7trm0LJ8DHBzfpauaTG4etHyJWXtrxISujbG2oQ2m2AQaoAg6gkNDRodKU72G4GWyyGPxOIEbGgOaMzwcwc13u027PIOUtP7FcS4urGxAE3lELq9ff386Ut8EHJ2RFmoOv2eimIe0E/WP9DF97F0GL2KT/SxsRHL8S/W+Z/GbqO7SeynEYXDSTxytmLACY2xkOLQfE5pJOoGtcwD6GqBz7FuMkpdI6s5smqaDQFkMGgroNOit/YLB9zJLJI5lMjpgJabzalzCPeblBF7W4L3wv2fHF4f8Lw+Nhc0ML3xva5jmGiXNcbfXOnVR3Gi2ZuyeIbhIHYWGZ8zQDK2g5tPBdlMZ33AOUXYPkrLzBSOIcTmkldIyhb3kEaEhzidTvz22W9NxKWSJkT3WxpzBuVoykgDQgWf28lkh4Nii9w/AMWx1+6IJCBeleIXXQ6ro49jb3NF4wN0Ggg28r7zkqknPcPxGdgDWvIAsbN+iPMchSz/ALsz/wD9Dy5N5/BdBZ7Hnj/fuv8AEDmKP0+iH2PO0/LdgB+8dNv4xXWWS6bMnhxt24r8I587i04v8YdL5N5fBauKxL5CC9xcdBr03ry5rqA9kFnxYy/SEfe8r1/seZ/PH/om/rR5JPtkxxQjzFJHLvwx4bkD3ZddLNeSRTOGjXuA00DjzGui6j/seZ/PJP0TP1r2z2PRX/C5vgxn32q2aHKn4h5+k4/ErGQTvZXYR7IsN/OcT/2/8i9t9k+GH+84n/t/5EsHn2K/wWb+u/w2Loih+zPZ6PBRujjc92Z2YufVk0APdAGw6KYVWAiIgCIiAIiIAiIgCIiApvtYxM8fD3mAyAl7Q4xkh+Q3dOGrdcvrtzXCsDi5i2pJ8U6KQFhzSvcx1+8KJonkQdfJfqHGYVkrHRyDMxwohckxnZkASl0TRHncwyNcA4hrqBc2sryPMXroVjkzrE1uXBZQ3LgoDONOwsglhlOdh8JcNaHR+4O4o2CDR0XVuA+0bFB8cOP4dimvkLcksMRcwh1U5ws1V2S0n0C5bxPs64ghoa4t6ZmOPq11t26Fq6N7G5eK5nMnafwENOUyElzXaBrYiSSWVdjUDSq2N45oZP4sjY49nVlyTtl7VMVhMbNho8NC5kZAt7nAuBY1xN3Q3I25LraoPtF7NRPqfuy5znNacujgaNOa4ajaiNQeiZJ7I7qJirdHKZOJvllfPDHHBHKADDG6g0kDNRqsr3auZWV16i9V0Tsn7SoIx3GMaYZATbiNCSbzHLYIv6Q+QAtU7jPZdoymIkWPEwkMd6gVkJ+DLVaijbh5bxWGOIgcMpbIXxubqPFE9hLQ8V1I1KQz48i+VkOEo9o/UOHxDJGh0bmvadnNIIPoRosqqvs54Pg4cI2XBNlbHiA2UiVxLrqhYugfMb6akUrUrkBERAEREAREQBERAEREAREQBERAEREAREQBERAa/EMT3cbn8wNB1J0aPnS51jpLIFmmjT7SfiVce1hd3Ta2za/I1fl99Kl/gb5S2Nop8jsvoObvg3MfgvI18pSyKC92dGJUrLN2L4SzL+FuaDLLqCQNGAkNrzI1vzCtS8RRhrQ1opoAAHQAUAva9PFjWOCijGUtzsKvdosQO8YCfDEDI7+kbawf3vmFYVRe0b/xz23u7M74NGUfKvmsNZPbj+pbErkRWPzYgkOJc95DW+RcQG5empVv4X2QwsUbGuYJHtGr3X4jzJbdfBQvZLCF+IzEeGNub/idbW/VnPwCvSy0WFU5yXZfLNrhHwCtBsvqIvQMAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgPL2AiiAQeR2WHD4KNhtjGtPUDVbCKKV2AiIpAUfxDg8UpLiCHmhmaddNtDofkpBFWUVJU0Sm10afDOGxwNLWXqbJJsk7a/BbiIpSSVIi7CIikBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAf/2Q==",
+            locgio: "data:image/jpeg;base64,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",
+            nhot: "https://shop2banh.vn/images/2024/08/20240828_18113b2b66f4e3cd82db927812d8a396_1724830930.jpg",
+            bugi: "https://phutungchinhhieu.vn/wp-content/uploads/2023/10/SHOPEE-LAZADA-1.jpg"
+        };
+
+        let cart = [
+            { id: 1, name: "Đĩa thắng Brembo chính hãng", vehicle: "Exciter 150, Winner X, SH 150", price: 1200000, salePrice: 990000, qty: 1, checked: true, img: DUMMY_IMAGES.brembo },
+            { id: 2, name: "Phuộc YSS G-Series", vehicle: "Wave, Dream, Future", price: 1650000, salePrice: 1390000, qty: 1, checked: true, img: DUMMY_IMAGES.phuoc },
+            { id: 3, name: "Lọc gió DNA Air Filter", vehicle: "Exciter 150, NVX 155, Aerox", price: 750000, salePrice: 590000, qty: 1, checked: true, img: DUMMY_IMAGES.locgio }
+        ];
+
+        const relatedProducts = [
+            { id: 101, name: "Nhớt Motul 7100 10W40", price: 350000, salePrice: 350000, img: DUMMY_IMAGES.nhot },
+            { id: 102, name: "Bugi NGK Iridium", price: 120000, salePrice: 120000, img: DUMMY_IMAGES.bugi },
+            { id: 103, name: "Bộ nồi FCC Exciter 150", price: 950000, salePrice: 950000, img: DUMMY_IMAGES.brembo },
+            { id: 104, name: "Dây thắng Morin", price: 250000, salePrice: 250000, img: DUMMY_IMAGES.phuoc },
+            { id: 105, name: "Đèn LED 2 tầng L9X", price: 180000, salePrice: 180000, img: DUMMY_IMAGES.locgio }
+        ];
+
+        const vouchers = [
+            { code: "XEDP50K", desc: "Giảm 50.000đ", minOrder: 499000, type: "fixed", value: 50000 },
+            { code: "SAVE10", desc: "Giảm 10% tối đa 100.000đ", minOrder: 300000, type: "percent", value: 10, max: 100000 },
+            { code: "FREESHIP", desc: "Miễn phí vận chuyển", minOrder: 399000, type: "freeship", value: 0 }
+        ];
+
+        const FREESHIP_THRESHOLD = 499000;
+        let appliedVoucher = null;
+
+        // ================= UTILITIES =================
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('vi-VN').format(amount) + 'đ';
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' 
+                ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+                : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ================= RENDER FUNCTIONS =================
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        <h3 style="margin-bottom:8px;">Giỏ hàng của bạn đang trống</h3>
+                        <p style="color:var(--text-secondary); margin-bottom: 24px;">Hãy chọn thêm sản phẩm để mua sắm nhé.</p>
+                        <button class="btn btn-primary" onclick="window.location.reload()">Tiếp tục mua sắm</button>
+                    </div>`;
+                document.getElementById('cart-bulk-actions').classList.add('hidden');
+                updateTotals();
+                return;
+            }
+
+            document.getElementById('cart-bulk-actions').classList.remove('hidden');
+            let html = '';
+            let allChecked = true;
+            let selectedCount = 0;
+
+            cart.forEach((item, index) => {
+                if (!item.checked) allChecked = false;
+                else selectedCount++;
+
+                const itemTotal = item.salePrice * item.qty;
+                html += `
+                    <div class="cart-item">
+                        <input type="checkbox" class="custom-checkbox" ${item.checked ? 'checked' : ''} onchange="toggleItemCheck(${index})">
+                        <img src="${item.img}" alt="${item.name}" class="item-img">
+                        <div class="item-info">
+                            <div class="item-name">${item.name}</div>
+                            <div class="item-variant">Dòng xe: ${item.vehicle || 'Phổ thông'}</div>
+                            <div class="item-status"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> Còn hàng</div>
+                            
+                            <div class="item-price-col mobile-only" style="display: none;">
+                                <span class="current-price text-primary">${formatMoney(item.salePrice)}</span>
+                                ${item.price > item.salePrice ? `<span class="old-price">${formatMoney(item.price)}</span>` : ''}
+                            </div>
+
+                            <div class="qty-control">
+                                <button class="qty-btn" onclick="changeQty(${index}, -1)">-</button>
+                                <input type="number" class="qty-input" value="${item.qty}" readonly>
+                                <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="item-price-col desktop-only">
+                            ${item.price > item.salePrice ? `<div class="old-price">${formatMoney(item.price)}</div>` : ''}
+                            <div class="current-price">${formatMoney(item.salePrice)}</div>
+                        </div>
+                        
+                        <div class="item-total text-primary desktop-only">${formatMoney(itemTotal)}</div>
+                        <button class="btn-remove" onclick="removeItem(${index})">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            document.getElementById('check-all').checked = allChecked && cart.length > 0;
+            document.getElementById('selected-count').innerText = selectedCount;
+            document.getElementById('cart-title-count').innerText = `(${cart.length} sản phẩm)`;
+            document.getElementById('header-cart-count').innerText = cart.length;
+
+            updateTotals();
+        }
+
+        function renderRelatedProducts() {
+            const container = document.getElementById('related-container');
+            let html = '';
+            relatedProducts.forEach(item => {
+                html += `
+                    <div class="related-card">
+                        <img src="${item.img}" alt="${item.name}" class="related-img">
+                        <div class="related-name">${item.name}</div>
+                        <div class="related-price">${formatMoney(item.salePrice)}</div>
+                        <button class="btn-add-fast" onclick="addToCart(${item.id})">Thêm nhanh</button>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderVouchers(subtotal) {
+            const container = document.getElementById('voucher-list-container');
+            let html = '';
+            vouchers.forEach(v => {
+                const isEligible = subtotal >= v.minOrder;
+                const isApplied = appliedVoucher && appliedVoucher.code === v.code;
+                const activeClass = isApplied ? 'active' : '';
+                const disabledClass = !isEligible ? 'disabled' : '';
+                
+                html += `
+                    <div class="voucher-item ${activeClass} ${disabledClass}">
+                        <div class="voucher-icon">${v.code.substring(0,4)}</div>
+                        <div class="voucher-info">
+                            <div class="voucher-code">${v.code}</div>
+                            <div class="voucher-desc">${v.desc} - Đơn từ ${formatMoney(v.minOrder)}</div>
+                        </div>
+                        <div class="voucher-actions">
+                            ${isApplied 
+                                ? '<span style="font-size:12px; color:var(--primary); font-weight:bold;">Đang áp dụng</span>'
+                                : `<button class="btn-copy" onclick="copyVoucher('${v.code}')">Copy</button>
+                                   <button class="btn-apply-vc" onclick="applyVoucherBtn('${v.code}')">Áp dụng</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+
+            const alertBox = document.getElementById('active-voucher-alert');
+            if (appliedVoucher) {
+                alertBox.classList.remove('hidden');
+                document.getElementById('active-voucher-code').innerText = appliedVoucher.code;
+                document.getElementById('active-voucher-desc').innerText = appliedVoucher.desc;
+            } else {
+                alertBox.classList.add('hidden');
+            }
+        }
+
+        // ================= LOGIC FUNCTIONS =================
+        function updateTotals() {
+            let subtotal = 0;
+            let selectedItemsCount = 0;
+            let totalOriginal = 0;
+
+            cart.forEach(item => {
+                if (item.checked) {
+                    subtotal += item.salePrice * item.qty;
+                    totalOriginal += item.price * item.qty;
+                    selectedItemsCount += item.qty;
+                }
+            });
+
+            if (appliedVoucher && subtotal < appliedVoucher.minOrder) {
+                appliedVoucher = null;
+                showToast('Đã huỷ mã giảm giá do đơn hàng không đủ điều kiện', 'error');
+            }
+
+            let shippingFee = 0;
+            const provinceSelect = document.getElementById('shipping-province');
+            const province = provinceSelect ? provinceSelect.value : 'HCM';
+
+            if (subtotal > 0) {
+                shippingFee = (province === 'OTHER') ? 40000 : 30000;
+                if (subtotal >= FREESHIP_THRESHOLD || (appliedVoucher && appliedVoucher.type === 'freeship')) {
+                    shippingFee = 0;
+                }
+            }
+
+            let discount = (totalOriginal - subtotal);
+            if (appliedVoucher && subtotal > 0) {
+                if (appliedVoucher.type === 'fixed') {
+                    discount += appliedVoucher.value;
+                } else if (appliedVoucher.type === 'percent') {
+                    let vDiscount = (subtotal * appliedVoucher.value) / 100;
+                    if (appliedVoucher.max && vDiscount > appliedVoucher.max) vDiscount = appliedVoucher.max;
+                    discount += vDiscount;
+                }
+            }
+
+            const totalPayable = Math.max(0, subtotal + shippingFee - (appliedVoucher && appliedVoucher.type !== 'freeship' ? discount - (totalOriginal - subtotal) : 0));
+
+            document.getElementById('summary-count').innerText = selectedItemsCount;
+            document.getElementById('summary-subtotal').innerText = formatMoney(subtotal);
+            document.getElementById('summary-discount').innerText = (totalOriginal - subtotal + (appliedVoucher && appliedVoucher.type !== 'freeship' ? discount - (totalOriginal - subtotal) : 0)) > 0 ? `-${formatMoney(totalOriginal - subtotal + (appliedVoucher && appliedVoucher.type !== 'freeship' ? discount - (totalOriginal - subtotal) : 0))}` : '0đ';
+            document.getElementById('summary-shipping').innerText = shippingFee === 0 ? (subtotal > 0 ? 'Miễn phí' : '0đ') : formatMoney(shippingFee);
+            document.getElementById('summary-total').innerText = formatMoney(totalPayable);
+            document.getElementById('mobile-summary-total').innerText = formatMoney(totalPayable);
+            document.getElementById('checkout-final-price').innerText = formatMoney(totalPayable);
+
+            updateFreeshipBar(subtotal);
+            renderVouchers(subtotal);
+        }
+
+        function updateFreeshipBar(subtotal) {
+            const banner = document.getElementById('freeship-banner');
+            const statusMsg = document.getElementById('freeship-status-msg');
+            const progress = document.getElementById('freeship-progress');
+            const currentEl = document.getElementById('freeship-current');
+
+            if (!banner || !statusMsg || !progress || !currentEl) return;
+
+            if (subtotal === 0) {
+                banner.classList.add('hidden');
+                return;
+            }
+            
+            banner.classList.remove('hidden');
+            
+            if (subtotal >= FREESHIP_THRESHOLD) {
+                progress.style.width = '100%';
+                statusMsg.innerHTML = `<h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> Tuyệt vời! Bạn đã được <span class="text-primary">MIỄN PHÍ SHIP</span></h3>`;
+                currentEl.innerText = formatMoney(subtotal);
+            } else {
+                const percent = (subtotal / FREESHIP_THRESHOLD) * 100;
+                progress.style.width = `${percent}%`;
+                statusMsg.innerHTML = `<h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.29 5.17c-.29.65.18 1.4.89 1.4h14.8c.71 0 1.18-.75.89-1.4L18 13"></path></svg> Thêm <span class="text-primary">${formatMoney(FREESHIP_THRESHOLD - subtotal)}</span> để được MIỄN PHÍ SHIP</h3>`;
+                currentEl.innerText = formatMoney(subtotal);
+            }
+        }
+
+        // ================= ACTIONS =================
+        function changeQty(index, change) {
+            if (cart[index].qty + change > 0) {
+                cart[index].qty += change;
+                renderCart();
+            }
+        }
+
+        function toggleItemCheck(index) {
+            cart[index].checked = !cart[index].checked;
+            renderCart();
+        }
+
+        function toggleCheckAll(el) {
+            const isChecked = el.checked;
+            cart.forEach(item => item.checked = isChecked);
+            renderCart();
+        }
+
+        function removeItem(index) {
+            const name = cart[index].name;
+            cart.splice(index, 1);
+            showToast(`Đã xoá ${name} khỏi giỏ hàng`);
+            renderCart();
+        }
+
+        function removeSelected() {
+            const startLength = cart.length;
+            cart = cart.filter(item => !item.checked);
+            if (cart.length < startLength) {
+                showToast(`Đã xoá các sản phẩm được chọn`);
+                renderCart();
+            } else {
+                showToast('Vui lòng chọn sản phẩm cần xoá', 'error');
+            }
+        }
+
+        function addToCart(productId) {
+            const product = relatedProducts.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingIndex = cart.findIndex(item => item.name === product.name);
+            if (existingIndex > -1) {
+                cart[existingIndex].qty += 1;
+                cart[existingIndex].checked = true;
+            } else {
+                cart.push({
+                    id: Date.now(),
+                    name: product.name,
+                    vehicle: "Dùng chung",
+                    price: product.price,
+                    salePrice: product.salePrice,
+                    qty: 1,
+                    checked: true,
+                    img: product.img
+                });
+            }
+            showToast(`Đã thêm ${product.name} vào giỏ`);
+            renderCart();
+        }
+
+        function copyVoucher(code) {
+            const el = document.createElement('textarea');
+            el.value = code;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast(`Đã sao chép mã: ${code}`);
+            const input = document.getElementById('voucher-input');
+            if (input) input.value = code;
+        }
+
+        function applyVoucherBtn(code) {
+            const v = vouchers.find(v => v.code === code);
+            let subtotal = 0;
+            cart.forEach(item => { if(item.checked) subtotal += item.salePrice * item.qty; });
+
+            if (subtotal < v.minOrder) {
+                showToast(`Đơn hàng chưa đủ điều kiện áp dụng mã ${code}`, 'error');
+                return;
+            }
+            appliedVoucher = v;
+            showToast(`Áp dụng mã ${code} thành công`);
+            updateTotals();
+        }
+
+        function applyVoucherFromInput() {
+            const input = document.getElementById('voucher-input');
+            if (!input) return;
+            const code = input.value.trim().toUpperCase();
+            if (!code) {
+                showToast('Vui lòng nhập mã giảm giá', 'error');
+                return;
+            }
+            const v = vouchers.find(v => v.code === code);
+            if (v) {
+                applyVoucherBtn(code);
+            } else {
+                showToast('Mã giảm giá không hợp lệ hoặc đã hết hạn', 'error');
+            }
+        }
+
+        function goToCheckout() {
+            if (!cart.some(item => item.checked)) {
+                showToast('Vui lòng chọn ít nhất 1 sản phẩm để thanh toán', 'error');
+                return;
+            }
+            document.getElementById('view-cart').classList.add('hidden');
+            document.getElementById('mobile-checkout-bar').classList.add('hidden');
+            document.getElementById('view-checkout').classList.remove('hidden');
+            document.getElementById('breadcrumb-current').innerText = 'Thông tin nhận hàng';
+            window.scrollTo(0,0);
+        }
+
+        function goToCart() {
+            document.getElementById('view-checkout').classList.add('hidden');
+            document.getElementById('view-success').classList.add('hidden');
+            document.getElementById('view-cart').classList.remove('hidden');
+            if(window.innerWidth < 1024) document.getElementById('mobile-checkout-bar').classList.remove('hidden');
+            document.getElementById('breadcrumb-current').innerText = 'Giỏ hàng';
+            window.scrollTo(0,0);
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            if (!btn) return;
+            const originalText = btn.innerText;
+            btn.innerHTML = '<span style="display:inline-block; animation: spin 1s linear infinite;">↻</span> ĐANG XỬ LÝ...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                document.getElementById('view-checkout').classList.add('hidden');
+                document.getElementById('view-success').classList.remove('hidden');
+                document.getElementById('breadcrumb-current').innerText = 'Hoàn tất';
+                cart = cart.filter(item => !item.checked);
+                appliedVoucher = null;
+                document.getElementById('final-order-id').innerText = '#XMZ' + Math.floor(10000 + Math.random() * 90000);
+                window.scrollTo(0,0);
+            }, 1000);
+        }
+
+        const animStyle = document.createElement('style');
+        animStyle.innerHTML = `@keyframes spin { 100% { transform: rotate(360deg); } }`;
+        document.head.appendChild(animStyle);
+
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('view-cart').classList.contains('hidden')) {
+                if(window.innerWidth < 1024) document.getElementById('mobile-checkout-bar').classList.remove('hidden');
+                else document.getElementById('mobile-checkout-bar').classList.add('hidden');
+            }
+        });
+
+        // ================= INIT =================
+        window.onload = () => {
+            renderCart();
+            renderRelatedProducts();
+        };
+
+    </script>
+</body>
+</html>
